@@ -288,8 +288,8 @@ Con 1 dólar alcanza para unas 500 corridas de `main.py`.
 **Necesitas:** Python 3.11 y una API key de OpenAI con créditos.
 
 ```bash
-git clone https://github.com/javi2481/rag-local.git
-cd rag-local
+git clone https://github.com/javi2481/pre-entrega-3-rag-local.git
+cd pre-entrega-3-rag-local
 python -m venv .venv
 source .venv/bin/activate        # en Windows: .venv\Scripts\activate
 pip install -r requirements.txt
