@@ -12,7 +12,7 @@ Un sistema de **Retrieval-Augmented Generation (RAG)** que corre en tu máquina:
 | **Autor** | Rodolfo Javier Berrone |
 | **Año** | 2026 |
 | **Documentos** | El survey de RAG de Gao et al. (arXiv:2312.10997v5), traducido al español en 4 archivos Markdown |
-| **Estado** | Las dos pruebas pasaron en 3 de 3 corridas de la v5. Falta repetirlas con las mejoras posteriores |
+| **Estado** | La pregunta trampa se rechaza en 3 de 3 corridas. La respuesta de la prueba 1 varía según las subpreguntas ([detalle](#5-pruebas)) |
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![LangChain](https://img.shields.io/badge/LangChain-LCEL-1C3C3C)
@@ -51,7 +51,7 @@ xychart-beta
     bar [0, 1, 1, 1, 3]
 ```
 
-La primera versión respondía bien la pregunta de prueba, *"¿Cuáles son los tres paradigmas de RAG y en qué se diferencian?"*, pero **solo los nombraba**: no explicaba ninguna diferencia. El LLM no tenía la culpa. **Al contexto no llegaban las secciones que explican cada paradigma**, solo el resumen y la introducción, que los mencionan de pasada. Probamos cuatro cambios y medimos cuántas de las tres secciones llegaban al LLM. Subir `TOP_K`, pegar el título a cada fragmento y MMR ayudaron poco. Lo que resolvió el problema fue **buscar en dos pasos**: primero con la pregunta y después con una subpregunta por cada paradigma. Este README explica cada paso.
+La primera versión respondía bien la pregunta de prueba, *"¿Cuáles son los tres paradigmas de RAG y en qué se diferencian?"*, pero **solo los nombraba**: no explicaba ninguna diferencia. El LLM no tenía la culpa. **Al contexto no llegaban las secciones que explican cada paradigma**, solo el resumen y la introducción, que los mencionan de pasada. Probamos cuatro cambios y medimos cuántas de las tres secciones llegaban al LLM. Subir `TOP_K`, pegar el título a cada fragmento y MMR ayudaron poco. Lo que resolvió el problema fue **buscar en dos pasos**: primero con la pregunta y después con una subpregunta por cada paradigma. Ese 3 no está garantizado: en corridas posteriores llegaron 2 o 3, según las subpreguntas que escribe el LLM ([sección 5](#5-pruebas)). Este README explica cada paso.
 
 ## Cómo funciona
 
@@ -276,7 +276,16 @@ La pregunta trampa es, a propósito, algo que el modelo podría "saber" por su e
 
 **Prueba 2:** en todas las versiones respondió `"No lo sé"` con `fuentes = []`. El multi-query no la rompió: las subpreguntas (*"¿cuál es el costo por millón de tokens…?"*) traen fragmentos sobre embeddings y benchmarks, y ninguno tiene precios, así que el prompt de veracidad hace su trabajo.
 
-Corrimos `main.py` **3 veces** con la versión v5, y las dos pruebas dieron el mismo resultado en las tres.
+**Corridas finales.** El 1 de enero de 2027, ya con la validación de fuentes, corrimos `main.py` **3 veces**. Los logs completos están en [`corridas/`](corridas/):
+
+| | Resultado en las 3 corridas |
+|---|---|
+| Prueba 1 | Nombra los tres paradigmas y explica el Ingenuo y el Modular. Del Avanzado solo dice que mejora al Ingenuo |
+| Secciones A/B/C en el contexto | 2 de 3: **no llegó "B. RAG Avanzado"** |
+| Fuentes de la prueba 1 | El archivo 01 en las tres; el 04 también en dos de ellas |
+| Prueba 2 | "No lo sé", sin fuentes |
+
+**Por qué falta una sección.** El prompt y los fragmentos son los mismos de la v5, pero esta vez el LLM escribió *"¿Cuáles son los paradigmas de RAG Avanzado?"* en lugar de *"¿Qué es el RAG Avanzado?"*, y esa pregunta no trajo la sección. En la evaluación de la sección 6, con otras subpreguntas, llegaron las tres. Ni siquiera `temperature = 0` asegura que el LLM escriba siempre lo mismo, y la búsqueda depende de ese texto.
 
 Cada corrida guarda su log en `corridas/`: fecha, modelos, subpreguntas, fragmentos recuperados, fuentes que citó el LLM y respuesta final.
 
@@ -290,6 +299,17 @@ Cada corrida guarda su log en `corridas/`: fecha, modelos, subpreguntas, fragmen
 | Cobertura | Qué proporción de las secciones esperadas llegó. Importa en las preguntas que comparan, que necesitan varias |
 
 Compara la búsqueda simple (`TOP_K = 4`) con el multi-query. Como el multi-query trae más fragmentos, también prueba una búsqueda simple **con la misma cantidad**: así se ve si gana por buscar mejor o solo por traer más.
+
+| Búsqueda | Fragmentos (promedio) | `hit@k` | Cobertura |
+|---|---:|---:|---:|
+| Simple | 4 | 0,93 | 0,87 |
+| Simple larga | 8,7 | 0,93 | 0,89 |
+| **Multi-query** | 8,7 | 0,93 | **0,93** |
+
+- **En preguntas directas no hay diferencia.** Las tres búsquedas aciertan 14 de 15: la búsqueda simple ya alcanza.
+- **La ventaja del multi-query está en comparar.** Con la misma cantidad de fragmentos, gana en una sola pregunta: la de los tres paradigmas (3 de 3 secciones contra 1 de 3). En la de recuperación iterativa, recursiva y adaptativa, traer más fragmentos dio el mismo resultado.
+- **Es una sola corrida.** En las de `main.py`, esa misma pregunta trajo 2 de 3 secciones. Con ese valor, la cobertura del multi-query bajaría a 0,91.
+- **La pregunta que falla** es *"¿Qué desventajas tiene el enfoque de Recuperar y Leer?"*: ninguna búsqueda relaciona ese nombre con la sección del RAG Ingenuo.
 
 ## 7. Tests
 
@@ -309,7 +329,7 @@ Usan embeddings y LLM simulados, así que no necesitan API key ni gastan crédit
 
 > **Ojo con leer estos resultados como definitivos.** Las versiones v1 a v5 se compararon con 2 preguntas de prueba, una de ellas trampa. La mejora de la búsqueda se midió con una sola pregunta, contando cuántas de las tres secciones llegaban al LLM. El set de la [sección 6](#6-evaluación-de-la-búsqueda) es más amplio, pero sigue siendo chico y lo escribimos nosotros mirando el documento.
 
-**Qué haríamos distinto o seguiríamos:** probar un *reranker* sobre los fragmentos unidos; saltear el multi-query cuando la pregunta es simple, para ahorrar la llamada extra al LLM.
+**Qué haríamos distinto o seguiríamos:** probar un *reranker* sobre los fragmentos unidos; saltear el multi-query cuando la pregunta es simple, para ahorrar la llamada extra al LLM; ajustar el prompt de las subpreguntas para que pida qué es cada elemento, y medirlo en varias corridas.
 
 ## Costos
 
@@ -404,6 +424,7 @@ MODELO_LLM=nombre-del-modelo
 ├── evaluar.py                             # mide hit@k y cobertura de la búsqueda
 ├── registro.py                            # guarda el log de cada corrida en corridas/
 ├── evaluacion/preguntas.json              # 15 preguntas con su sección esperada
+├── corridas/                              # logs de las corridas
 ├── tests/                                 # tests con embeddings y LLM simulados
 ├── requirements.txt
 ├── .env.example                           # plantilla para la API key

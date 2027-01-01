@@ -1,0 +1,20 @@
+Corrida: 2027-01-01_19-02-57
+LLM: gpt-4o-mini | Embeddings: text-embedding-3-small | TOP_K: 4
+======================================================================
+PRUEBA 1: pregunta con respuesta en los documentos
+Pregunta: ¿Cuáles son los tres paradigmas de RAG y en qué se diferencian?
+Subpreguntas: ['¿Cuáles son los paradigmas de RAG Ingenuo?', '¿Cuáles son los paradigmas de RAG Avanzado?', '¿Cuáles son los paradigmas de RAG Modular?']
+Fragmentos: ['01_introduccion_y_paradigmas_rag.md#5 (II. Visión general de RAG)', '01_introduccion_y_paradigmas_rag.md#3 (I. Introducción)', '01_introduccion_y_paradigmas_rag.md#10 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '01_introduccion_y_paradigmas_rag.md#11 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '01_introduccion_y_paradigmas_rag.md#6 (II. Visión general de RAG > A. RAG Ingenuo (Naive RAG))', '01_introduccion_y_paradigmas_rag.md#7 (II. Visión general de RAG > A. RAG Ingenuo (Naive RAG))', '04_evaluacion_y_futuro.md#12 (VII. Discusión y perspectivas futuras > C. Enfoques híbridos)', '01_introduccion_y_paradigmas_rag.md#12 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '04_evaluacion_y_futuro.md#15 (VII. Discusión y perspectivas futuras > E. RAG listo para producción)']
+Fuentes que citó el LLM: ['01_introduccion_y_paradigmas_rag.md', '04_evaluacion_y_futuro.md']
+Respuesta: Los tres paradigmas de RAG son: RAG Ingenuo, RAG Avanzado y RAG Modular. El RAG Ingenuo es la metodología más temprana, que sigue un proceso tradicional de 'Recuperar y Leer' y presenta desventajas en precisión y generación. El RAG Avanzado responde a las limitaciones del RAG Ingenuo, mejorando su rendimiento. Por último, el RAG Modular ofrece mayor adaptabilidad y versatilidad, incorporando diversas estrategias y módulos especializados para mejorar la recuperación y el procesamiento, superando las estructuras fijas de los paradigmas anteriores.
+Fuentes: ['01_introduccion_y_paradigmas_rag.md', '04_evaluacion_y_futuro.md']
+======================================================================
+PRUEBA 2: pregunta trampa (no está en los documentos)
+Pregunta: ¿Cuánto cuesta por millón de tokens usar el modelo gpt-4o-mini?
+Subpreguntas: ['¿Cuál es el costo por millón de tokens del modelo gpt-4o-mini?', '¿Existen tarifas específicas para el uso del modelo gpt-4o-mini?', '¿Dónde puedo encontrar información sobre los precios del modelo gpt-4o-mini?']
+Fragmentos: ['03_generacion_y_aumentacion.md#8 (V. Proceso de aumentación en RAG > C. Recuperación adaptativa)', '02_recuperacion.md#12 (III. Recuperación > D. Embeddings)', '01_introduccion_y_paradigmas_rag.md#2 (I. Introducción)', '03_generacion_y_aumentacion.md#4 (IV. Generación > B. Ajuste fino del LLM)', '02_recuperacion.md#14 (III. Recuperación > E. Adaptadores)', '01_introduccion_y_paradigmas_rag.md#13 (II. Visión general de RAG > D. RAG frente a ajuste fino (Fine-tuning))', '01_introduccion_y_paradigmas_rag.md#1 (Resumen)']
+Fuentes que citó el LLM: []
+Respuesta: No lo sé
+Fuentes: []
+
+OK: el modelo no alucinó en la pregunta trampa.
