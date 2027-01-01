@@ -5,7 +5,7 @@
 import asyncio
 
 from ingest import crear_base_vectorial
-from rag import get_rag_response
+from rag import es_abstencion, get_rag_response
 
 PREGUNTA_VALIDA = "¿Cuáles son los tres paradigmas de RAG y en qué se diferencian?"
 PREGUNTA_TRAMPA = "¿Cuánto cuesta por millón de tokens usar el modelo gpt-4o-mini?"
@@ -26,7 +26,7 @@ async def main():
     resultado = await get_rag_response(PREGUNTA_TRAMPA)
     mostrar("PRUEBA 2: pregunta trampa (no está en los documentos)", PREGUNTA_TRAMPA, resultado)
 
-    if "no lo sé" in resultado.respuesta.lower():
+    if es_abstencion(resultado.respuesta):
         print("\nOK: el modelo no alucinó en la pregunta trampa.")
     else:
         print("\nATENCIÓN: el modelo respondió algo en la pregunta trampa.")
