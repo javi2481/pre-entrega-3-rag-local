@@ -1,6 +1,8 @@
 # Cadena RAG: recupera fragmentos de ChromaDB y genera una respuesta
 # usando SOLO esa información.
 
+import logging
+
 from langchain_core.output_parsers import PydanticOutputParser, StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
@@ -10,6 +12,8 @@ import config
 from ingest import obtener_vectorstore
 
 NO_LO_SE = "No lo sé"
+
+log = logging.getLogger("rag")  # anota qué se buscó y qué llegó al LLM
 
 
 class IndiceVacioError(RuntimeError):
@@ -118,6 +122,8 @@ async def buscar_fragmentos(pregunta, retriever):
             if doc not in fragmentos:
                 fragmentos.append(doc)
 
+    log.info("Subpreguntas: %s", subpreguntas[:3])
+    log.info("Fragmentos: %s", [f"{doc.id} ({doc.metadata['seccion']})" for doc in fragmentos])
     return fragmentos
 
 
@@ -145,4 +151,5 @@ async def get_rag_response(query: str) -> RespuestaRAG:
     contexto = formatear_documentos(fragmentos)
     cadena_respuesta = prompt | obtener_llm() | parser
     resultado = await cadena_respuesta.ainvoke({"contexto": contexto, "pregunta": query})
+    log.info("Fuentes que citó el LLM: %s", resultado.fuentes)
     return validar_fuentes(resultado, fragmentos)

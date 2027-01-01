@@ -10,6 +10,7 @@ load_dotenv()  # carga OPENAI_API_KEY (y MODELO_LLM, si está) desde el archivo 
 
 CARPETA_DATOS = "data"
 CARPETA_VECTORSTORE = "vectorstore"
+CARPETA_CORRIDAS = "corridas"
 NOMBRE_COLECCION = "paper_rag"
 
 MODELO_EMBEDDINGS = "text-embedding-3-small"
