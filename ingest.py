@@ -9,15 +9,12 @@ import shutil
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
 
 import config
-
-load_dotenv()  # carga OPENAI_API_KEY desde el archivo .env
 
 
 def cargar_documentos():
