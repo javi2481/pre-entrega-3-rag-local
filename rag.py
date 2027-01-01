@@ -1,30 +1,60 @@
 # Cadena RAG: recupera fragmentos de ChromaDB y genera una respuesta
 # usando SOLO esa información.
 
-from dotenv import load_dotenv
+import logging
+
 from langchain_core.output_parsers import PydanticOutputParser, StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 import config
 from ingest import obtener_vectorstore
 
-load_dotenv()
+NO_LO_SE = "No lo sé"
+
+log = logging.getLogger("rag")  # anota qué se buscó y qué llegó al LLM
+
+
+class IndiceVacioError(RuntimeError):
+    """La base vectorial no tiene fragmentos: falta correr la ingesta."""
+
+
+def es_abstencion(respuesta):
+    """Indica si la respuesta es "No lo sé", sin importar mayúsculas, espacios ni punto final."""
+    return respuesta.strip().rstrip(".").lower() == NO_LO_SE.lower()
 
 
 # 1. Formato de la respuesta (modelo Pydantic)
 class RespuestaRAG(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # rechaza campos que no están en el esquema
+
     respuesta: str = Field(description="Respuesta a la pregunta, o 'No lo sé' si no está en el contexto")
     fuentes: list[str] = Field(description="Nombres de los archivos usados para responder. Vacía si la respuesta es 'No lo sé'")
+
+    @field_validator("fuentes")
+    @classmethod
+    def quitar_repetidas(cls, fuentes):
+        return list(dict.fromkeys(fuentes))  # mantiene el orden
+
+    @model_validator(mode="after")
+    def abstencion_sin_fuentes(self):
+        if es_abstencion(self.respuesta):
+            self.respuesta = NO_LO_SE
+            self.fuentes = []
+        return self
 
 
 parser = PydanticOutputParser(pydantic_object=RespuestaRAG)
 
 
-# 2. Retriever: convierte una consulta en embedding y trae los TOP_K fragmentos más parecidos
-vectorstore = obtener_vectorstore()
-retriever = vectorstore.as_retriever(search_kwargs={"k": config.TOP_K})
+# 2. Retriever: convierte una consulta en embedding y trae los TOP_K fragmentos más parecidos.
+#    La base se abre al preguntar y no al importar este archivo.
+def obtener_retriever():
+    vectorstore = obtener_vectorstore()
+    if not vectorstore.get(limit=1)["ids"]:
+        raise IndiceVacioError("La base vectorial está vacía. Corre primero: python ingest.py")
+    return vectorstore.as_retriever(search_kwargs={"k": config.TOP_K})
 
 
 def formatear_documentos(documentos):
@@ -50,7 +80,8 @@ prompt = ChatPromptTemplate.from_messages([
 
 
 # 4. Modelo de lenguaje (temperature=0 para respuestas más estables)
-llm = ChatOpenAI(model=config.MODELO_LLM, temperature=0)
+def obtener_llm():
+    return ChatOpenAI(model=config.MODELO_LLM, temperature=0)
 
 
 # 5. Multi-query en dos pasos.
@@ -64,6 +95,7 @@ prompt_subpreguntas = ChatPromptTemplate.from_messages([
      "Descompones preguntas para un buscador semántico.\n"
      "Escribe hasta 3 subpreguntas cortas, en español, que juntas cubran la PREGUNTA. "
      "Si la pregunta compara o enumera varias cosas, escribe una subpregunta por cada una "
+     "que pida qué es y cómo funciona esa cosa sola, sin mencionar las otras, "
      "y nómbrala con el nombre exacto que usa el CONTEXTO. "
      "Si la pregunta ya es simple, devuelve solo una. "
      "Las subpreguntas solo se usan para buscar: no las respondas.\n"
@@ -71,15 +103,14 @@ prompt_subpreguntas = ChatPromptTemplate.from_messages([
     ("human", "CONTEXTO:\n{contexto}\n\nPREGUNTA: {pregunta}"),
 ])
 
-cadena_subpreguntas = prompt_subpreguntas | llm | StrOutputParser()
 
-
-async def buscar_fragmentos(pregunta):
+async def buscar_fragmentos(pregunta, retriever):
     """Busca con la pregunta original y con las subpreguntas. Devuelve los fragmentos sin repetir."""
     # Paso 1: buscar con la pregunta original
     fragmentos = await retriever.ainvoke(pregunta)
 
     # Paso 2: pedirle al LLM las subpreguntas (vienen una por línea)
+    cadena_subpreguntas = prompt_subpreguntas | obtener_llm() | StrOutputParser()
     texto = await cadena_subpreguntas.ainvoke({
         "pregunta": pregunta,
         "contexto": formatear_documentos(fragmentos),
@@ -92,11 +123,19 @@ async def buscar_fragmentos(pregunta):
             if doc not in fragmentos:
                 fragmentos.append(doc)
 
+    log.info("Subpreguntas: %s", subpreguntas[:3])
+    log.info("Fragmentos: %s", [f"{doc.id} ({doc.metadata['seccion']})" for doc in fragmentos])
     return fragmentos
 
 
-# 6. Cadena LCEL que genera la respuesta: prompt -> LLM -> parser
-cadena_respuesta = prompt | llm | parser
+# 6. Control de las fuentes: el prompt pide citar bien, pero aquí se comprueba
+def validar_fuentes(resultado, fragmentos):
+    """Deja solo las fuentes recuperadas. Si no queda ninguna, la respuesta no tiene respaldo: "No lo sé"."""
+    recuperadas = {doc.metadata["source"] for doc in fragmentos}
+    fuentes = [fuente for fuente in resultado.fuentes if fuente in recuperadas]
+    if not fuentes:
+        return RespuestaRAG(respuesta=NO_LO_SE, fuentes=[])
+    return RespuestaRAG(respuesta=resultado.respuesta, fuentes=fuentes)
 
 
 async def get_rag_response(query: str) -> RespuestaRAG:
@@ -104,9 +143,14 @@ async def get_rag_response(query: str) -> RespuestaRAG:
 
     a. Busca los fragmentos en ChromaDB (pregunta original + subpreguntas).
     b. Los une en un solo texto: el CONTEXTO.
-    c. Llama a la cadena (prompt -> LLM -> parser) de forma asíncrona.
-    d. Devuelve la respuesta como modelo Pydantic RespuestaRAG.
+    c. Llama a la cadena LCEL (prompt -> LLM -> parser) de forma asíncrona.
+    d. Comprueba las fuentes y devuelve la respuesta como modelo Pydantic RespuestaRAG.
+
+    Si la base está vacía lanza IndiceVacioError, sin llamar al LLM.
     """
-    fragmentos = await buscar_fragmentos(query)
+    fragmentos = await buscar_fragmentos(query, obtener_retriever())
     contexto = formatear_documentos(fragmentos)
-    return await cadena_respuesta.ainvoke({"contexto": contexto, "pregunta": query})
+    cadena_respuesta = prompt | obtener_llm() | parser
+    resultado = await cadena_respuesta.ainvoke({"contexto": contexto, "pregunta": query})
+    log.info("Fuentes que citó el LLM: %s", resultado.fuentes)
+    return validar_fuentes(resultado, fragmentos)

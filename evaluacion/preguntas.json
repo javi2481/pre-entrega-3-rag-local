@@ -1,0 +1,111 @@
+[
+  {
+    "pregunta": "¿Cuáles son los tres paradigmas de RAG y en qué se diferencian?",
+    "fuente": "01_introduccion_y_paradigmas_rag.md",
+    "secciones": [
+      "II. Visión general de RAG > A. RAG Ingenuo (Naive RAG)",
+      "II. Visión general de RAG > B. RAG Avanzado (Advanced RAG)",
+      "II. Visión general de RAG > C. RAG Modular (Modular RAG)"
+    ]
+  },
+  {
+    "pregunta": "¿Qué desventajas tiene el enfoque de Recuperar y Leer?",
+    "fuente": "01_introduccion_y_paradigmas_rag.md",
+    "secciones": [
+      "II. Visión general de RAG > A. RAG Ingenuo (Naive RAG)"
+    ]
+  },
+  {
+    "pregunta": "¿Cuándo conviene usar RAG y cuándo ajuste fino?",
+    "fuente": "01_introduccion_y_paradigmas_rag.md",
+    "secciones": [
+      "II. Visión general de RAG > D. RAG frente a ajuste fino (Fine-tuning)"
+    ]
+  },
+  {
+    "pregunta": "¿Por qué es difícil trabajar con tablas y archivos PDF?",
+    "fuente": "02_recuperacion.md",
+    "secciones": [
+      "III. Recuperación > A. Fuente de recuperación"
+    ]
+  },
+  {
+    "pregunta": "¿Qué ventajas y desventajas tienen los fragmentos grandes y los pequeños?",
+    "fuente": "02_recuperacion.md",
+    "secciones": [
+      "III. Recuperación > B. Optimización del indexado"
+    ]
+  },
+  {
+    "pregunta": "¿En qué consiste HyDE?",
+    "fuente": "02_recuperacion.md",
+    "secciones": [
+      "III. Recuperación > C. Optimización de la consulta"
+    ]
+  },
+  {
+    "pregunta": "¿Qué diferencia hay entre los recuperadores dispersos y los densos?",
+    "fuente": "02_recuperacion.md",
+    "secciones": [
+      "III. Recuperación > D. Embeddings"
+    ]
+  },
+  {
+    "pregunta": "¿Qué hace el modelo puente de BGM?",
+    "fuente": "02_recuperacion.md",
+    "secciones": [
+      "III. Recuperación > E. Adaptadores"
+    ]
+  },
+  {
+    "pregunta": "¿Qué es el problema \"Lost in the middle\"?",
+    "fuente": "03_generacion_y_aumentacion.md",
+    "secciones": [
+      "IV. Generación > A. Curación del contexto"
+    ]
+  },
+  {
+    "pregunta": "¿En qué se diferencian la recuperación iterativa, la recursiva y la adaptativa?",
+    "fuente": "03_generacion_y_aumentacion.md",
+    "secciones": [
+      "V. Proceso de aumentación en RAG > A. Recuperación iterativa",
+      "V. Proceso de aumentación en RAG > B. Recuperación recursiva",
+      "V. Proceso de aumentación en RAG > C. Recuperación adaptativa"
+    ]
+  },
+  {
+    "pregunta": "¿Cómo decide FLARE cuándo volver a buscar información?",
+    "fuente": "03_generacion_y_aumentacion.md",
+    "secciones": [
+      "V. Proceso de aumentación en RAG > C. Recuperación adaptativa"
+    ]
+  },
+  {
+    "pregunta": "¿Qué métricas se usan para medir la calidad de la recuperación?",
+    "fuente": "04_evaluacion_y_futuro.md",
+    "secciones": [
+      "VI. Tareas y evaluación > B. Objetivos de la evaluación"
+    ]
+  },
+  {
+    "pregunta": "¿Cómo se llama la capacidad de no responder cuando falta información en los documentos?",
+    "fuente": "04_evaluacion_y_futuro.md",
+    "secciones": [
+      "VI. Tareas y evaluación > C. Aspectos de la evaluación"
+    ]
+  },
+  {
+    "pregunta": "Si los modelos ya aceptan contextos de más de 200.000 tokens, ¿sigue haciendo falta RAG?",
+    "fuente": "04_evaluacion_y_futuro.md",
+    "secciones": [
+      "VII. Discusión y perspectivas futuras > A. RAG frente a contexto largo"
+    ]
+  },
+  {
+    "pregunta": "¿Cómo se aplica RAG a imágenes, audio y video?",
+    "fuente": "04_evaluacion_y_futuro.md",
+    "secciones": [
+      "VII. Discusión y perspectivas futuras > F. RAG multimodal"
+    ]
+  }
+]
