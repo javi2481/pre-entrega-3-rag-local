@@ -95,6 +95,7 @@ prompt_subpreguntas = ChatPromptTemplate.from_messages([
      "Descompones preguntas para un buscador semántico.\n"
      "Escribe hasta 3 subpreguntas cortas, en español, que juntas cubran la PREGUNTA. "
      "Si la pregunta compara o enumera varias cosas, escribe una subpregunta por cada una "
+     "que pida qué es y cómo funciona esa cosa sola, sin mencionar las otras, "
      "y nómbrala con el nombre exacto que usa el CONTEXTO. "
      "Si la pregunta ya es simple, devuelve solo una. "
      "Las subpreguntas solo se usan para buscar: no las respondas.\n"

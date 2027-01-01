@@ -1,0 +1,112 @@
+Corrida: 2027-01-01_19-09-11
+LLM: gpt-4o-mini | Embeddings: text-embedding-3-small | TOP_K: 4
+======================================================================
+1. ¿Cuáles son los tres paradigmas de RAG y en qué se diferencian?
+Subpreguntas: ['¿Qué es el RAG Ingenuo y cómo funciona?', '¿Qué es el RAG Avanzado y cómo funciona?', '¿Qué es el RAG Modular y cómo funciona?']
+Fragmentos: ['01_introduccion_y_paradigmas_rag.md#5 (II. Visión general de RAG)', '01_introduccion_y_paradigmas_rag.md#3 (I. Introducción)', '01_introduccion_y_paradigmas_rag.md#10 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '01_introduccion_y_paradigmas_rag.md#11 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '01_introduccion_y_paradigmas_rag.md#6 (II. Visión general de RAG > A. RAG Ingenuo (Naive RAG))', '01_introduccion_y_paradigmas_rag.md#7 (II. Visión general de RAG > A. RAG Ingenuo (Naive RAG))', '01_introduccion_y_paradigmas_rag.md#8 (II. Visión general de RAG > B. RAG Avanzado (Advanced RAG))', '01_introduccion_y_paradigmas_rag.md#12 (II. Visión general de RAG > C. RAG Modular (Modular RAG))']
+  simple        k=4   hit=1  cobertura=0.33
+  simple larga  k=8   hit=1  cobertura=0.33
+  multi-query   k=8   hit=1  cobertura=1.00
+======================================================================
+2. ¿Qué desventajas tiene el enfoque de Recuperar y Leer?
+Subpreguntas: ['¿Qué desventajas tiene el enfoque de Recuperar y Leer en RAG?', '¿Cuáles son las limitaciones del proceso de recuperación en RAG?', '¿Qué problemas pueden surgir al integrar la recuperación con la lectura en RAG?']
+Fragmentos: ['01_introduccion_y_paradigmas_rag.md#12 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '01_introduccion_y_paradigmas_rag.md#8 (II. Visión general de RAG > B. RAG Avanzado (Advanced RAG))', '01_introduccion_y_paradigmas_rag.md#9 (II. Visión general de RAG > B. RAG Avanzado (Advanced RAG))', '02_recuperacion.md#4 (III. Recuperación > A. Fuente de recuperación)', '03_generacion_y_aumentacion.md#9 (V. Proceso de aumentación en RAG > C. Recuperación adaptativa)', '03_generacion_y_aumentacion.md#5 (V. Proceso de aumentación en RAG)']
+  simple        k=4   hit=0  cobertura=0.00
+  simple larga  k=6   hit=0  cobertura=0.00
+  multi-query   k=6   hit=0  cobertura=0.00
+======================================================================
+3. ¿Cuándo conviene usar RAG y cuándo ajuste fino?
+Subpreguntas: ['¿Cuáles son las ventajas de usar RAG?', '¿Cuáles son las ventajas de usar ajuste fino?', '¿Qué factores deben considerarse al elegir entre RAG y ajuste fino?']
+Fragmentos: ['01_introduccion_y_paradigmas_rag.md#14 (II. Visión general de RAG > D. RAG frente a ajuste fino (Fine-tuning))', '01_introduccion_y_paradigmas_rag.md#13 (II. Visión general de RAG > D. RAG frente a ajuste fino (Fine-tuning))', '04_evaluacion_y_futuro.md#12 (VII. Discusión y perspectivas futuras > C. Enfoques híbridos)', '01_introduccion_y_paradigmas_rag.md#8 (II. Visión general de RAG > B. RAG Avanzado (Advanced RAG))', '04_evaluacion_y_futuro.md#14 (VII. Discusión y perspectivas futuras > E. RAG listo para producción)', '01_introduccion_y_paradigmas_rag.md#5 (II. Visión general de RAG)', '01_introduccion_y_paradigmas_rag.md#11 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '03_generacion_y_aumentacion.md#4 (IV. Generación > B. Ajuste fino del LLM)']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=8   hit=1  cobertura=1.00
+  multi-query   k=8   hit=1  cobertura=1.00
+======================================================================
+4. ¿Por qué es difícil trabajar con tablas y archivos PDF?
+Subpreguntas: ['¿Qué son los datos semiestructurados y cómo funcionan?', '¿Qué desafíos presentan las tablas en la recuperación de información?', '¿Cómo afecta el manejo de archivos PDF a los sistemas RAG convencionales?']
+Fragmentos: ['02_recuperacion.md#3 (III. Recuperación > A. Fuente de recuperación)', '02_recuperacion.md#7 (III. Recuperación > B. Optimización del indexado)', '04_evaluacion_y_futuro.md#14 (VII. Discusión y perspectivas futuras > E. RAG listo para producción)', '01_introduccion_y_paradigmas_rag.md#11 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '02_recuperacion.md#6 (III. Recuperación > B. Optimización del indexado)', '02_recuperacion.md#12 (III. Recuperación > D. Embeddings)', '01_introduccion_y_paradigmas_rag.md#8 (II. Visión general de RAG > B. RAG Avanzado (Advanced RAG))', '02_recuperacion.md#4 (III. Recuperación > A. Fuente de recuperación)', '02_recuperacion.md#9 (III. Recuperación > C. Optimización de la consulta)', '04_evaluacion_y_futuro.md#12 (VII. Discusión y perspectivas futuras > C. Enfoques híbridos)', '04_evaluacion_y_futuro.md#11 (VII. Discusión y perspectivas futuras > B. Robustez de RAG)', '01_introduccion_y_paradigmas_rag.md#13 (II. Visión general de RAG > D. RAG frente a ajuste fino (Fine-tuning))']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=12  hit=1  cobertura=1.00
+  multi-query   k=12  hit=1  cobertura=1.00
+======================================================================
+5. ¿Qué ventajas y desventajas tienen los fragmentos grandes y los pequeños?
+Subpreguntas: ['¿Qué son los fragmentos grandes en el contexto de la fragmentación (chunking)?', '¿Cuáles son las ventajas de utilizar fragmentos grandes en la fragmentación (chunking)?', '¿Cuáles son las desventajas de utilizar fragmentos pequeños en la fragmentación (chunking)?']
+Fragmentos: ['02_recuperacion.md#6 (III. Recuperación > B. Optimización del indexado)', '02_recuperacion.md#5 (III. Recuperación > A. Fuente de recuperación)', '02_recuperacion.md#7 (III. Recuperación > B. Optimización del indexado)', '03_generacion_y_aumentacion.md#2 (IV. Generación > A. Curación del contexto)', '01_introduccion_y_paradigmas_rag.md#9 (II. Visión general de RAG > B. RAG Avanzado (Advanced RAG))']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=5   hit=1  cobertura=1.00
+  multi-query   k=5   hit=1  cobertura=1.00
+======================================================================
+6. ¿En qué consiste HyDE?
+Subpreguntas: ['¿Qué es HyDE?', '¿Cómo funciona HyDE en la generación de consultas?', '¿Cuáles son los beneficios de usar HyDE en la recuperación de información?']
+Fragmentos: ['02_recuperacion.md#7 (III. Recuperación > B. Optimización del indexado)', '02_recuperacion.md#10 (III. Recuperación > C. Optimización de la consulta)', '01_introduccion_y_paradigmas_rag.md#12 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '02_recuperacion.md#12 (III. Recuperación > D. Embeddings)', '02_recuperacion.md#9 (III. Recuperación > C. Optimización de la consulta)', '02_recuperacion.md#4 (III. Recuperación > A. Fuente de recuperación)']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=6   hit=1  cobertura=1.00
+  multi-query   k=6   hit=1  cobertura=1.00
+======================================================================
+7. ¿Qué diferencia hay entre los recuperadores dispersos y los densos?
+Subpreguntas: ['¿Qué son los recuperadores dispersos y cómo funcionan?', '¿Qué son los recuperadores densos y cómo funcionan?']
+Fragmentos: ['02_recuperacion.md#5 (III. Recuperación > A. Fuente de recuperación)', '02_recuperacion.md#4 (III. Recuperación > A. Fuente de recuperación)', '02_recuperacion.md#12 (III. Recuperación > D. Embeddings)', '02_recuperacion.md#1 (III. Recuperación)', '02_recuperacion.md#13 (III. Recuperación > D. Embeddings)', '03_generacion_y_aumentacion.md#8 (V. Proceso de aumentación en RAG > C. Recuperación adaptativa)']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=6   hit=1  cobertura=1.00
+  multi-query   k=6   hit=1  cobertura=1.00
+======================================================================
+8. ¿Qué hace el modelo puente de BGM?
+Subpreguntas: ['¿Qué es el modelo puente de BGM?', '¿Cómo funciona el modelo puente de BGM?', '¿Qué beneficios aporta el modelo puente de BGM en la recuperación de información?']
+Fragmentos: ['02_recuperacion.md#14 (III. Recuperación > E. Adaptadores)', '04_evaluacion_y_futuro.md#16 (VII. Discusión y perspectivas futuras > F. RAG multimodal)', '01_introduccion_y_paradigmas_rag.md#1 (Resumen)', '02_recuperacion.md#12 (III. Recuperación > D. Embeddings)', '01_introduccion_y_paradigmas_rag.md#11 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '02_recuperacion.md#3 (III. Recuperación > A. Fuente de recuperación)', '02_recuperacion.md#4 (III. Recuperación > A. Fuente de recuperación)', '02_recuperacion.md#8 (III. Recuperación > B. Optimización del indexado)']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=8   hit=1  cobertura=1.00
+  multi-query   k=8   hit=1  cobertura=1.00
+======================================================================
+9. ¿Qué es el problema "Lost in the middle"?
+Subpreguntas: ['¿Qué es el problema "Lost in the middle"?', '¿Cómo afecta el problema "Lost in the middle" a los LLM?', '¿Qué estrategias se pueden utilizar para mitigar el problema "Lost in the middle"?']
+Fragmentos: ['03_generacion_y_aumentacion.md#2 (IV. Generación > A. Curación del contexto)', '01_introduccion_y_paradigmas_rag.md#9 (II. Visión general de RAG > B. RAG Avanzado (Advanced RAG))', '02_recuperacion.md#9 (III. Recuperación > C. Optimización de la consulta)', '03_generacion_y_aumentacion.md#6 (V. Proceso de aumentación en RAG > A. Recuperación iterativa)', '03_generacion_y_aumentacion.md#1 (IV. Generación)', '03_generacion_y_aumentacion.md#4 (IV. Generación > B. Ajuste fino del LLM)', '03_generacion_y_aumentacion.md#3 (IV. Generación > A. Curación del contexto)', '02_recuperacion.md#10 (III. Recuperación > C. Optimización de la consulta)', '02_recuperacion.md#6 (III. Recuperación > B. Optimización del indexado)']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=9   hit=1  cobertura=1.00
+  multi-query   k=9   hit=1  cobertura=1.00
+======================================================================
+10. ¿En qué se diferencian la recuperación iterativa, la recursiva y la adaptativa?
+Subpreguntas: ['¿Qué es la recuperación iterativa y cómo funciona?', '¿Qué es la recuperación recursiva y cómo funciona?', '¿Qué es la recuperación adaptativa y cómo funciona?']
+Fragmentos: ['03_generacion_y_aumentacion.md#6 (V. Proceso de aumentación en RAG > A. Recuperación iterativa)', '03_generacion_y_aumentacion.md#7 (V. Proceso de aumentación en RAG > B. Recuperación recursiva)', '02_recuperacion.md#14 (III. Recuperación > E. Adaptadores)', '01_introduccion_y_paradigmas_rag.md#12 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '02_recuperacion.md#4 (III. Recuperación > A. Fuente de recuperación)', '03_generacion_y_aumentacion.md#5 (V. Proceso de aumentación en RAG)', '03_generacion_y_aumentacion.md#8 (V. Proceso de aumentación en RAG > C. Recuperación adaptativa)', '02_recuperacion.md#13 (III. Recuperación > D. Embeddings)']
+  simple        k=4   hit=1  cobertura=0.67
+  simple larga  k=8   hit=1  cobertura=1.00
+  multi-query   k=8   hit=1  cobertura=1.00
+======================================================================
+11. ¿Cómo decide FLARE cuándo volver a buscar información?
+Subpreguntas: ['¿Qué es FLARE?', '¿Cómo funciona FLARE en el proceso de recuperación?', '¿Qué criterios utiliza FLARE para determinar la necesidad de una nueva búsqueda?']
+Fragmentos: ['03_generacion_y_aumentacion.md#8 (V. Proceso de aumentación en RAG > C. Recuperación adaptativa)', '03_generacion_y_aumentacion.md#7 (V. Proceso de aumentación en RAG > B. Recuperación recursiva)', '01_introduccion_y_paradigmas_rag.md#9 (II. Visión general de RAG > B. RAG Avanzado (Advanced RAG))', '02_recuperacion.md#4 (III. Recuperación > A. Fuente de recuperación)', '01_introduccion_y_paradigmas_rag.md#12 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '01_introduccion_y_paradigmas_rag.md#11 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '04_evaluacion_y_futuro.md#14 (VII. Discusión y perspectivas futuras > E. RAG listo para producción)', '02_recuperacion.md#10 (III. Recuperación > C. Optimización de la consulta)']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=8   hit=1  cobertura=1.00
+  multi-query   k=8   hit=1  cobertura=1.00
+======================================================================
+12. ¿Qué métricas se usan para medir la calidad de la recuperación?
+Subpreguntas: ['¿Qué es la métrica Hit Rate y cómo funciona?', '¿Qué es la métrica MRR y cómo funciona?', '¿Qué es la métrica NDCG y cómo funciona?']
+Fragmentos: ['04_evaluacion_y_futuro.md#3 (VI. Tareas y evaluación > B. Objetivos de la evaluación)', '04_evaluacion_y_futuro.md#7 (VI. Tareas y evaluación > D. Benchmarks y herramientas de evaluación)', '02_recuperacion.md#4 (III. Recuperación > A. Fuente de recuperación)', '02_recuperacion.md#1 (III. Recuperación)', '04_evaluacion_y_futuro.md#8 (VI. Tareas y evaluación > D. Benchmarks y herramientas de evaluación)', '02_recuperacion.md#7 (III. Recuperación > B. Optimización del indexado)', '01_introduccion_y_paradigmas_rag.md#11 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '01_introduccion_y_paradigmas_rag.md#4 (I. Introducción)', '01_introduccion_y_paradigmas_rag.md#12 (II. Visión general de RAG > C. RAG Modular (Modular RAG))']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=9   hit=1  cobertura=1.00
+  multi-query   k=9   hit=1  cobertura=1.00
+======================================================================
+13. ¿Cómo se llama la capacidad de no responder cuando falta información en los documentos?
+Subpreguntas: ['¿Qué es la fidelidad de la respuesta?', '¿Cómo funciona la fidelidad de la respuesta?', '¿Qué importancia tiene la fidelidad de la respuesta en la evaluación de modelos?']
+Fragmentos: ['04_evaluacion_y_futuro.md#11 (VII. Discusión y perspectivas futuras > B. Robustez de RAG)', '04_evaluacion_y_futuro.md#6 (VI. Tareas y evaluación > C. Aspectos de la evaluación)', '02_recuperacion.md#7 (III. Recuperación > B. Optimización del indexado)', '02_recuperacion.md#6 (III. Recuperación > B. Optimización del indexado)', '02_recuperacion.md#9 (III. Recuperación > C. Optimización de la consulta)', '04_evaluacion_y_futuro.md#5 (VI. Tareas y evaluación > C. Aspectos de la evaluación)', '02_recuperacion.md#10 (III. Recuperación > C. Optimización de la consulta)', '04_evaluacion_y_futuro.md#3 (VI. Tareas y evaluación > B. Objetivos de la evaluación)', '04_evaluacion_y_futuro.md#4 (VI. Tareas y evaluación > B. Objetivos de la evaluación)']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=9   hit=1  cobertura=1.00
+  multi-query   k=9   hit=1  cobertura=1.00
+======================================================================
+14. Si los modelos ya aceptan contextos de más de 200.000 tokens, ¿sigue haciendo falta RAG?
+Subpreguntas: ['¿Para qué se utiliza RAG en la recuperación de información?', '¿Cuáles son las ventajas de usar RAG en comparación con el uso de contextos largos?', '¿Qué papel juega RAG en la verificación de respuestas generadas por LLM?']
+Fragmentos: ['04_evaluacion_y_futuro.md#10 (VII. Discusión y perspectivas futuras > A. RAG frente a contexto largo)', '04_evaluacion_y_futuro.md#16 (VII. Discusión y perspectivas futuras > F. RAG multimodal)', '03_generacion_y_aumentacion.md#9 (V. Proceso de aumentación en RAG > C. Recuperación adaptativa)', '04_evaluacion_y_futuro.md#13 (VII. Discusión y perspectivas futuras > D. Leyes de escalamiento de RAG)', '01_introduccion_y_paradigmas_rag.md#8 (II. Visión general de RAG > B. RAG Avanzado (Advanced RAG))', '04_evaluacion_y_futuro.md#11 (VII. Discusión y perspectivas futuras > B. Robustez de RAG)', '01_introduccion_y_paradigmas_rag.md#9 (II. Visión general de RAG > B. RAG Avanzado (Advanced RAG))', '01_introduccion_y_paradigmas_rag.md#5 (II. Visión general de RAG)', '04_evaluacion_y_futuro.md#12 (VII. Discusión y perspectivas futuras > C. Enfoques híbridos)', '04_evaluacion_y_futuro.md#14 (VII. Discusión y perspectivas futuras > E. RAG listo para producción)', '02_recuperacion.md#9 (III. Recuperación > C. Optimización de la consulta)', '01_introduccion_y_paradigmas_rag.md#3 (I. Introducción)']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=12  hit=1  cobertura=1.00
+  multi-query   k=12  hit=1  cobertura=1.00
+======================================================================
+15. ¿Cómo se aplica RAG a imágenes, audio y video?
+Subpreguntas: ['¿Qué es RAG en el contexto de imágenes y cómo funciona?', '¿Qué es RAG en el contexto de audio y cómo funciona?', '¿Qué es RAG en el contexto de video y cómo funciona?']
+Fragmentos: ['04_evaluacion_y_futuro.md#16 (VII. Discusión y perspectivas futuras > F. RAG multimodal)', '01_introduccion_y_paradigmas_rag.md#5 (II. Visión general de RAG)', '04_evaluacion_y_futuro.md#1 (VI. Tareas y evaluación)', '04_evaluacion_y_futuro.md#14 (VII. Discusión y perspectivas futuras > E. RAG listo para producción)', '01_introduccion_y_paradigmas_rag.md#11 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '01_introduccion_y_paradigmas_rag.md#8 (II. Visión general de RAG > B. RAG Avanzado (Advanced RAG))', '01_introduccion_y_paradigmas_rag.md#3 (I. Introducción)', '01_introduccion_y_paradigmas_rag.md#12 (II. Visión general de RAG > C. RAG Modular (Modular RAG))', '01_introduccion_y_paradigmas_rag.md#10 (II. Visión general de RAG > C. RAG Modular (Modular RAG))']
+  simple        k=4   hit=1  cobertura=1.00
+  simple larga  k=9   hit=1  cobertura=1.00
+  multi-query   k=9   hit=1  cobertura=1.00
+======================================================================
+RESUMEN (15 preguntas)
+  simple        k promedio=4.0  hit@k=0.93  cobertura=0.87
+  simple larga  k promedio=8.2  hit@k=0.93  cobertura=0.89
+  multi-query   k promedio=8.2  hit@k=0.93  cobertura=0.93
