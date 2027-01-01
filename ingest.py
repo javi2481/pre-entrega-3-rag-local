@@ -2,10 +2,10 @@
 # y los guarda en ChromaDB.
 #
 # Uso:
-#   python ingest.py           -> indexa solo si la base está vacía
-#   python ingest.py --force   -> borra la base y vuelve a indexar
+#   python ingest.py           -> indexa solo los archivos nuevos o que cambiaron
+#   python ingest.py --force   -> vacía la colección y vuelve a indexar todo
 
-import shutil
+import hashlib
 import sys
 from pathlib import Path
 
@@ -28,6 +28,16 @@ def cargar_documentos():
     return documentos
 
 
+def calcular_hash(chunks):
+    """Resume en un hash los fragmentos de un archivo.
+
+    Se calcula sobre los fragmentos y no sobre el archivo original para que también
+    cambie si se modifica la forma de partir el texto (tamaño, solapamiento o títulos).
+    """
+    textos = "\0".join(chunk.page_content for chunk in chunks)
+    return hashlib.sha256(textos.encode("utf-8")).hexdigest()
+
+
 def partir_en_chunks(documentos):
     """Parte los documentos en fragmentos de ~500 tokens con 50 de solapamiento.
 
@@ -37,6 +47,9 @@ def partir_en_chunks(documentos):
        por ejemplo "II. Visión general de RAG > A. RAG Ingenuo (Naive RAG)".
        Así un fragmento del medio de una sección no pierde de qué habla,
        y el buscador lo puede relacionar con la pregunta.
+
+    Cada fragmento lleva un ID fijo (archivo#n) y el hash de su archivo, que sirven
+    para reindexar solo lo que cambió.
     """
     niveles = [("#", "h1"), ("##", "h2"), ("###", "h3")]
     separador_titulos = MarkdownHeaderTextSplitter(headers_to_split_on=niveles, strip_headers=True)
@@ -48,6 +61,8 @@ def partir_en_chunks(documentos):
 
     chunks = []
     for documento in documentos:
+        fuente = documento.metadata["source"]
+        chunks_archivo = []
         secciones = separador_titulos.split_text(documento.page_content)
         for seccion in secciones:
             # Armamos la ruta con los títulos ## y ### (el # es el título del archivo)
@@ -60,41 +75,70 @@ def partir_en_chunks(documentos):
 
             for trozo in splitter.split_text(seccion.page_content):
                 texto = f"Sección: {ruta}\n\n{trozo}"
-                metadatos = {"source": documento.metadata["source"], "seccion": ruta}
-                chunks.append(Document(page_content=texto, metadata=metadatos))
+                chunks_archivo.append(Document(
+                    id=f"{fuente}#{len(chunks_archivo)}",
+                    page_content=texto,
+                    metadata={"source": fuente, "seccion": ruta},
+                ))
+
+        hash_archivo = calcular_hash(chunks_archivo)
+        for chunk in chunks_archivo:
+            chunk.metadata["hash"] = hash_archivo
+        chunks.extend(chunks_archivo)
     return chunks
 
 
 def obtener_vectorstore():
-    """Abre (o crea) la colección de ChromaDB guardada en ./vectorstore."""
+    """Abre (o crea) la colección de ChromaDB guardada en ./vectorstore.
+
+    El nombre incluye el modelo de embeddings: los vectores de dos modelos distintos
+    no se pueden comparar, así que cada modelo tiene su propia colección.
+    """
     embeddings = OpenAIEmbeddings(model=config.MODELO_EMBEDDINGS)
     return Chroma(
-        collection_name=config.NOMBRE_COLECCION,
+        collection_name=f"{config.NOMBRE_COLECCION}_{config.MODELO_EMBEDDINGS}",
         embedding_function=embeddings,
         persist_directory=config.CARPETA_VECTORSTORE,
     )
 
 
 def crear_base_vectorial(forzar=False):
-    """Indexa los documentos, pero solo si la base todavía no existe."""
-    if forzar and Path(config.CARPETA_VECTORSTORE).exists():
-        shutil.rmtree(config.CARPETA_VECTORSTORE)
-        print("Base anterior borrada.")
-
+    """Deja la base igual a data/: indexa lo nuevo o modificado y borra lo que sobra."""
     vectorstore = obtener_vectorstore()
+    if forzar:
+        vectorstore.reset_collection()
+        print("Colección vaciada.")
 
-    # Verificamos si ya hay datos para no indexar dos veces (ahorra tiempo y dinero)
-    cantidad = len(vectorstore.get()["ids"])
-    if cantidad > 0:
-        print(f"La base ya existe con {cantidad} fragmentos. No se vuelve a indexar.")
-        return vectorstore
+    # Qué hay guardado: {fuente: {id: hash}}
+    guardados = {}
+    datos = vectorstore.get(include=["metadatas"])
+    for id_, metadatos in zip(datos["ids"], datos["metadatas"]):
+        guardados.setdefault(metadatos["source"], {})[id_] = metadatos["hash"]
 
-    documentos = cargar_documentos()
-    chunks = partir_en_chunks(documentos)
-    print(f"Se leyeron {len(documentos)} documentos y se generaron {len(chunks)} fragmentos.")
+    # Qué debería haber, según los archivos de data/
+    chunks_por_archivo = {}
+    for chunk in partir_en_chunks(cargar_documentos()):
+        chunks_por_archivo.setdefault(chunk.metadata["source"], []).append(chunk)
 
-    vectorstore.add_documents(chunks)
-    print(f"Fragmentos guardados en ./{config.CARPETA_VECTORSTORE}")
+    sobrantes = []
+    for fuente, chunks in chunks_por_archivo.items():
+        esperados = {chunk.id: chunk.metadata["hash"] for chunk in chunks}
+        anteriores = guardados.pop(fuente, {})
+        if esperados == anteriores:
+            print(f"{fuente}: sin cambios ({len(chunks)} fragmentos).")
+            continue
+        # Con IDs fijos, un fragmento que ya existía se reemplaza en lugar de duplicarse
+        vectorstore.add_documents(chunks, ids=list(esperados))
+        sobrantes += [id_ for id_ in anteriores if id_ not in esperados]
+        print(f"{fuente}: {len(chunks)} fragmentos indexados.")
+
+    # Los archivos que quedaron en guardados ya no están en data/
+    for fuente, anteriores in guardados.items():
+        sobrantes += list(anteriores)
+        print(f"{fuente}: ya no está en {config.CARPETA_DATOS}/, se borra de la base.")
+
+    if sobrantes:
+        vectorstore.delete(ids=sobrantes)
     return vectorstore
 
 

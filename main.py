@@ -33,5 +33,5 @@ async def main():
 
 
 if __name__ == "__main__":
-    crear_base_vectorial()   # solo indexa si la base todavía no existe
+    crear_base_vectorial()   # solo indexa lo que cambió en data/
     asyncio.run(main())
