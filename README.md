@@ -12,7 +12,7 @@ Un sistema de **Retrieval-Augmented Generation (RAG)** que corre en tu máquina:
 | **Autor** | Rodolfo Javier Berrone |
 | **Año** | 2026 |
 | **Documentos** | El survey de RAG de Gao et al. (arXiv:2312.10997v5), traducido al español en 4 archivos Markdown |
-| **Estado** | Las dos pruebas pasan de forma estable (3 de 3 corridas) |
+| **Estado** | Las dos pruebas pasaron en 3 de 3 corridas de la v5. Falta repetirlas con las mejoras posteriores |
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![LangChain](https://img.shields.io/badge/LangChain-LCEL-1C3C3C)
@@ -30,6 +30,8 @@ Un sistema de **Retrieval-Augmented Generation (RAG)** que corre en tu máquina:
 - [3. Búsqueda: multi-query en dos pasos](#3-búsqueda-multi-query-en-dos-pasos)
 - [4. Generación: el prompt como filtro de veracidad](#4-generación-el-prompt-como-filtro-de-veracidad)
 - [5. Pruebas](#5-pruebas)
+- [6. Evaluación de la búsqueda](#6-evaluación-de-la-búsqueda)
+- [7. Tests](#7-tests)
 - [Qué aprendimos](#qué-aprendimos)
 - [Costos](#costos)
 - [Reproducir](#reproducir)
@@ -59,7 +61,7 @@ flowchart TD
         A[("data/*.md<br/>4 archivos · survey de RAG en español")]
     end
 
-    subgraph S2["2. Ingesta (una sola vez)"]
+    subgraph S2["2. Ingesta (solo lo que cambió)"]
         B["Separar por títulos<br/>#, ##, ###"]
         C["Partir cada sección<br/>500 tokens · overlap 50"]
         D["Pegar la ruta de títulos<br/>«II. Visión general > A. RAG Ingenuo»"]
@@ -76,6 +78,7 @@ flowchart TD
     subgraph S4["4. Generación"]
         J["Prompt de veracidad<br/>«solo el CONTEXTO; si no está: No lo sé»"]
         K["gpt-4o-mini · temperature 0"]
+        V["Comprobar fuentes<br/>solo archivos recuperados"]
         L[/"RespuestaRAG<br/>respuesta + fuentes"/]
     end
 
@@ -84,7 +87,7 @@ flowchart TD
     E -.-> G
     G --> H --> I
     E -.-> I
-    I --> J --> K --> L
+    I --> J --> K --> V --> L
 
     classDef docs fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef ingesta fill:#dcfce7,stroke:#16a34a,color:#14532d
@@ -94,7 +97,7 @@ flowchart TD
     class A docs
     class B,C,D,E ingesta
     class F,G,H,I busqueda
-    class J,K,L gen
+    class J,K,V,L gen
 
     style S1 fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
     style S2 fill:#f0fdf4,stroke:#16a34a,color:#14532d
@@ -107,7 +110,7 @@ flowchart TD
 | **1. Documentos** (azul) | ¿Sobre qué textos respondemos? | El survey de RAG en 4 archivos Markdown, sin figuras ni tablas |
 | **2. Ingesta** (verde) | ¿Cómo partimos y guardamos el texto? | 59 fragmentos, cada uno con la ruta de títulos de su sección |
 | **3. Búsqueda** (amarillo) | ¿Qué fragmentos le pasamos al LLM? | Unos 10 fragmentos (≈ 4.000 tokens) de la pregunta y de hasta 3 subpreguntas |
-| **4. Generación** (rosa) | ¿Cómo evitamos que invente? | Un prompt que solo deja usar el contexto y una salida Pydantic con fuentes |
+| **4. Generación** (rosa) | ¿Cómo evitamos que invente? | Un prompt que solo deja usar el contexto y una salida Pydantic con fuentes comprobadas |
 
 ## 1. Los documentos
 
@@ -124,14 +127,14 @@ Elegimos este paper a propósito: **el sistema responde preguntas sobre RAG usan
 
 ## 2. Ingesta: chunking por títulos
 
-`ingest.py` lee `data/`, parte el texto en fragmentos y los guarda en ChromaDB. Si la base ya tiene datos, no vuelve a indexar, para ahorrar tiempo y dinero.
+`ingest.py` lee `data/`, parte el texto en fragmentos y los guarda en ChromaDB. Solo indexa los archivos nuevos o que cambiaron, para ahorrar tiempo y dinero.
 
 ```mermaid
 flowchart LR
     M[("Archivo .md")] --> T["MarkdownHeaderTextSplitter<br/>una sección por título"]
     T --> S["RecursiveCharacterTextSplitter<br/>500 tokens · overlap 50<br/>(cuenta tokens con cl100k_base)"]
     S --> P["Pega adelante la ruta:<br/>«Sección: II. Visión general de RAG ><br/>A. RAG Ingenuo (Naive RAG)»"]
-    P --> V[("ChromaDB<br/>metadatos: source + seccion")]
+    P --> V[("ChromaDB<br/>ID: archivo#n<br/>metadatos: source + seccion + hash")]
 
     classDef fuente fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef paso fill:#f3f4f6,stroke:#6b7280,color:#1f2937
@@ -150,7 +153,16 @@ flowchart LR
 | ¿Respeta las secciones? | No: un fragmento puede mezclar el final de una y el principio de otra | Sí: nunca cruza un título |
 | ¿El fragmento sabe de qué sección es? | No | Sí: la ruta va en el texto y en los metadatos |
 
-> **Si cambias la forma de partir el texto, hay que reindexar** con `python ingest.py --force`. La ingesta normal ve que la base ya tiene datos y no hace nada.
+**Reindexado incremental.** Cada fragmento tiene un ID fijo (`02_recuperacion.md#5`) y guarda un hash calculado sobre todos los fragmentos de su archivo. Al correr la ingesta se compara lo que hay en la base con lo que debería haber:
+
+| Qué pasó en `data/` | Qué hace la ingesta |
+|---|---|
+| Nada | No llama a la API |
+| Un archivo es nuevo o cambió | Indexa solo ese archivo y borra los fragmentos que le sobran |
+| Un archivo ya no está | Borra sus fragmentos |
+| Cambió la forma de partir el texto | El hash cambia, así que reindexa los archivos afectados |
+
+Cada modelo de embeddings usa su propia colección, porque los vectores de dos modelos distintos no se pueden comparar. `python ingest.py --force` vacía la colección y reindexa todo.
 
 ## 3. Búsqueda: multi-query en dos pasos
 
@@ -210,8 +222,9 @@ flowchart TD
     Q(["PREGUNTA"]) --> P
     P --> L["gpt-4o-mini<br/>temperature = 0"]
     L --> PA["PydanticOutputParser"]
-    PA --> OK["✅ respuesta + fuentes"]
-    PA --> NS["🚫 «No lo sé» + []"]
+    PA --> VF{"¿Cita algún archivo<br/>que se recuperó?"}
+    VF -->|"Sí"| OK["✅ respuesta + fuentes comprobadas"]
+    VF -->|"No"| NS["🚫 «No lo sé» + []"]
 
     classDef entrada fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef paso fill:#f3f4f6,stroke:#6b7280,color:#1f2937
@@ -219,7 +232,7 @@ flowchart TD
     classDef no fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
 
     class CTX,Q entrada
-    class P,L,PA paso
+    class P,L,PA,VF paso
     class OK ok
     class NS no
 ```
@@ -234,9 +247,17 @@ class RespuestaRAG(BaseModel):
 
 Cada fragmento llega al LLM con su archivo de origen (`[Fuente: 01_introduccion_y_paradigmas_rag.md]`), así el modelo puede citar de dónde sacó cada dato. `temperature = 0` hace que las respuestas sean estables entre corridas.
 
+**El prompt pide, el código comprueba.** Las reglas sobre las fuentes no dependen solo de que el modelo obedezca:
+
+- **Esquema:** rechaza campos que no existen (`extra="forbid"`), quita las fuentes repetidas y vacía la lista si la respuesta es "No lo sé".
+- **Fuentes:** se descarta cualquier archivo que no esté entre los fragmentos recuperados. Si no queda ninguno, la respuesta no tiene respaldo y se reemplaza por "No lo sé".
+- **Índice vacío:** `get_rag_response` lanza `IndiceVacioError`, con la indicación de correr `python ingest.py`, y no llama al LLM.
+
+Esto comprueba que el archivo citado llegó al contexto, no que cada frase de la respuesta salga de él.
+
 ## 5. Pruebas
 
-`main.py` prepara la base (solo indexa si está vacía) y ejecuta las dos pruebas de la consigna.
+`main.py` prepara la base (solo indexa lo que cambió) y ejecuta las dos pruebas de la consigna.
 
 | Prueba | Pregunta | Resultado esperado |
 |---|---|---|
@@ -255,7 +276,28 @@ La pregunta trampa es, a propósito, algo que el modelo podría "saber" por su e
 
 **Prueba 2:** en todas las versiones respondió `"No lo sé"` con `fuentes = []`. El multi-query no la rompió: las subpreguntas (*"¿cuál es el costo por millón de tokens…?"*) traen fragmentos sobre embeddings y benchmarks, y ninguno tiene precios, así que el prompt de veracidad hace su trabajo.
 
-Corrimos `main.py` **3 veces** con la versión final, y las dos pruebas dieron el mismo resultado en las tres.
+Corrimos `main.py` **3 veces** con la versión v5, y las dos pruebas dieron el mismo resultado en las tres.
+
+Cada corrida guarda su log en `corridas/`: fecha, modelos, subpreguntas, fragmentos recuperados, fuentes que citó el LLM y respuesta final.
+
+## 6. Evaluación de la búsqueda
+
+`evaluar.py` usa 15 preguntas con la sección donde está la respuesta (`evaluacion/preguntas.json`) y mide si esa sección llega al contexto. No evalúa la redacción de la respuesta.
+
+| Métrica | Qué mide |
+|---|---|
+| `hit@k` | Si llegó al menos una de las secciones esperadas |
+| Cobertura | Qué proporción de las secciones esperadas llegó. Importa en las preguntas que comparan, que necesitan varias |
+
+Compara la búsqueda simple (`TOP_K = 4`) con el multi-query. Como el multi-query trae más fragmentos, también prueba una búsqueda simple **con la misma cantidad**: así se ve si gana por buscar mejor o solo por traer más.
+
+## 7. Tests
+
+```bash
+python -m pytest
+```
+
+Usan embeddings y LLM simulados, así que no necesitan API key ni gastan créditos. Cubren el chunking, el reindexado, la unión sin repetidos del multi-query, la abstención, la validación de fuentes y el índice vacío.
 
 ## Qué aprendimos
 
@@ -265,9 +307,9 @@ Corrimos `main.py` **3 veces** con la versión final, y las dos pruebas dieron e
 4. **Las preguntas que comparan necesitan varias búsquedas.** Una comparación se parece al texto que enumera, no al que explica. Descomponerla en una subpregunta por elemento fue el cambio que resolvió el problema.
 5. **Las subpreguntas tienen que salir del documento.** Sin contexto, el LLM escribía subpreguntas vagas. Con los primeros fragmentos delante, usa los nombres exactos del paper.
 
-> **Ojo con leer estos resultados como definitivos.** Son 2 preguntas de prueba, una de ellas trampa. La mejora de la búsqueda se midió con una sola pregunta, contando cuántas de las tres secciones llegaban al LLM. No es una evaluación con un set de preguntas anotadas como `hit@k`.
+> **Ojo con leer estos resultados como definitivos.** Las versiones v1 a v5 se compararon con 2 preguntas de prueba, una de ellas trampa. La mejora de la búsqueda se midió con una sola pregunta, contando cuántas de las tres secciones llegaban al LLM. El set de la [sección 6](#6-evaluación-de-la-búsqueda) es más amplio, pero sigue siendo chico y lo escribimos nosotros mirando el documento.
 
-**Qué haríamos distinto o seguiríamos:** armar un set de 10 a 20 preguntas con la sección esperada y medir `hit@k` de cada versión; probar un *reranker* sobre los fragmentos unidos; saltear el multi-query cuando la pregunta es simple, para ahorrar la llamada extra al LLM.
+**Qué haríamos distinto o seguiríamos:** probar un *reranker* sobre los fragmentos unidos; saltear el multi-query cuando la pregunta es simple, para ahorrar la llamada extra al LLM.
 
 ## Costos
 
@@ -275,7 +317,7 @@ Los dos modelos son los más baratos de OpenAI que alcanzan para esta tarea. Los
 
 | Qué | Cuánto | Costo aproximado |
 |---|---|---|
-| Indexar (una sola vez) | 59 fragmentos, ≈ 18.000 tokens de embeddings | menos de USD 0,001 |
+| Indexar todo (la primera vez) | 59 fragmentos, ≈ 18.000 tokens de embeddings | menos de USD 0,001 |
 | Una pregunta: embeddings | 4 búsquedas (la pregunta y 3 subpreguntas) | despreciable |
 | Una pregunta: subpreguntas | 1 llamada a `gpt-4o-mini` con ≈ 2.000 tokens | ≈ USD 0,0003 |
 | Una pregunta: respuesta | 1 llamada a `gpt-4o-mini` con ≈ 4.000 tokens de contexto | ≈ USD 0,0007 |
@@ -304,12 +346,12 @@ python main.py                   # indexa si hace falta y corre las dos pruebas
 
 ```mermaid
 flowchart TD
-    S(["python main.py"]) --> Q{"¿./vectorstore<br/>tiene fragmentos?"}
-    Q -->|"No (primera vez)"| I["Indexa data/<br/>59 fragmentos · ≈ 18.000 tokens"]
-    Q -->|"Sí"| N["No vuelve a indexar"]
+    S(["python main.py"]) --> Q{"¿Cambió algo<br/>en data/?"}
+    Q -->|"Sí (o es la primera vez)"| I["Indexa los archivos nuevos<br/>o modificados"]
+    Q -->|"No"| N["No vuelve a indexar"]
     I --> P["Prueba 1 y prueba 2"]
     N --> P
-    F(["python ingest.py --force"]) --> B["Borra ./vectorstore"] --> I
+    F(["python ingest.py --force"]) --> B["Vacía la colección"] --> I
 
     classDef inicio fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef paga fill:#fef3c7,stroke:#d97706,color:#78350f
@@ -322,18 +364,28 @@ flowchart TD
 
 | Comando | Cuándo usarlo |
 |---|---|
-| `python main.py` | Siempre: indexa solo si la base está vacía y corre las pruebas |
+| `python main.py` | Siempre: indexa solo lo que cambió y corre las pruebas |
 | `python ingest.py` | Para indexar sin correr las pruebas |
-| `python ingest.py --force` | Cuando cambias los documentos de `data/`, el chunking o el modelo de embeddings |
+| `python ingest.py --force` | Para rehacer la colección desde cero. No hace falta al cambiar `data/` o el chunking |
+| `python evaluar.py` | Para medir la búsqueda con las 15 preguntas |
+| `python -m pytest` | Para correr los tests, sin gastar créditos |
 
 Todos los parámetros están en `config.py`:
 
 | Parámetro | Valor | Qué controla |
 |---|---|---|
 | `MODELO_EMBEDDINGS` | `text-embedding-3-small` | Modelo para indexar **y** para buscar: tiene que ser el mismo en los dos |
-| `MODELO_LLM` | `gpt-4o-mini` | Modelo que genera las subpreguntas y la respuesta |
+| `MODELO_LLM` | `gpt-4o-mini` | Modelo que genera las subpreguntas y la respuesta. Se cambia desde el `.env` |
 | `TAMANO_CHUNK` / `SOLAPAMIENTO` | 500 / 50 tokens | Tamaño de cada fragmento y cuánto se repite con el siguiente |
 | `TOP_K` | 4 | Fragmentos que trae **cada** búsqueda |
+
+Para usar otro modelo de lenguaje, agrega una línea al `.env`:
+
+```text
+MODELO_LLM=nombre-del-modelo
+```
+
+> `gpt-4o-mini` está deprecado: OpenAI lo da de baja el 14 de enero de 2027 ([fuente](https://developers.openai.com/api/docs/deprecations)). Después de esa fecha hay que definir otro modelo en el `.env`.
 
 ## Estructura del repositorio
 
@@ -349,6 +401,10 @@ Todos los parámetros están en `config.py`:
 ├── ingest.py                              # lee data/, parte por títulos y guarda en ChromaDB
 ├── rag.py                                 # búsqueda en dos pasos, prompt, cadena LCEL y get_rag_response()
 ├── main.py                                # las dos pruebas
+├── evaluar.py                             # mide hit@k y cobertura de la búsqueda
+├── registro.py                            # guarda el log de cada corrida en corridas/
+├── evaluacion/preguntas.json              # 15 preguntas con su sección esperada
+├── tests/                                 # tests con embeddings y LLM simulados
 ├── requirements.txt
 ├── .env.example                           # plantilla para la API key
 └── README.md
@@ -391,7 +447,7 @@ print(resultado.respuesta)
 print(resultado.fuentes)
 ```
 
-La base tiene que estar creada antes: corre una vez `python ingest.py` o `python main.py`.
+La base tiene que estar creada antes: corre una vez `python ingest.py` o `python main.py`. Si está vacía, la función lanza `IndiceVacioError`.
 
 ## Glosario rápido
 
